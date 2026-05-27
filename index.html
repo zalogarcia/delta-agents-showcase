@@ -1,0 +1,2885 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Delta Agents — Platform Overview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      :root {
+        --base: #060a14;
+        --surface: #0f172a;
+        --raised: #1e293b;
+        --border: rgba(255, 255, 255, 0.07);
+        --border-hover: rgba(255, 255, 255, 0.16);
+        --hairline-soft: rgba(255, 255, 255, 0.04);
+        --sheen: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        --text-primary: #f1f5f9;
+        --text-secondary: #b0bec5;
+        --text-muted: #8896a6;
+        --text-faint: #5a6878;
+        --accent: #3b82f6;
+        --accent-hover: #2563eb;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --purple: #a855f7;
+      }
+
+      html,
+      body {
+        background: var(--base);
+        color: var(--text-primary);
+        overflow-x: hidden;
+      }
+      body {
+        font-family: "DM Sans", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100dvh;
+        background-image:
+          radial-gradient(
+            ellipse at 20% 0%,
+            rgba(59, 130, 246, 0.07) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            ellipse at 80% 100%,
+            rgba(168, 85, 247, 0.05) 0%,
+            transparent 50%
+          ),
+          radial-gradient(ellipse at 50% 30%, #0e1525 0%, #060a14 70%);
+        background-attachment: fixed;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 0;
+      }
+      main {
+        position: relative;
+        z-index: 1;
+      }
+
+      .font-display {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        letter-spacing: -0.025em;
+      }
+      .font-display-tight {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        letter-spacing: -0.045em;
+        font-feature-settings: "ss01", "ss02";
+      }
+      .font-mono {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-feature-settings: "zero", "ss01", "tnum";
+      }
+
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #060a14;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #334155;
+        border-radius: 999px;
+      }
+
+      /* ── Nav ───────────────────────────────────────── */
+      .glass-nav {
+        background: rgba(10, 14, 26, 0.8);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      /* ── Brand glyph (mirrors lockup-brand.svg) ────── */
+      .da-glyph {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        background: #3b82f6;
+        box-shadow:
+          0 6px 22px -6px rgba(59, 130, 246, 0.65),
+          inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        flex-shrink: 0;
+      }
+
+      /* ── Tiles ─────────────────────────────────────── */
+      .tile {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 1.25rem;
+        box-shadow:
+          var(--sheen),
+          0 1px 2px rgba(0, 0, 0, 0.4);
+        transition:
+          transform 240ms cubic-bezier(0.34, 1.3, 0.64, 1),
+          border-color 200ms,
+          box-shadow 240ms;
+      }
+      .tile:hover {
+        transform: translateY(-3px);
+        border-color: var(--border-hover);
+        box-shadow:
+          var(--sheen),
+          0 8px 24px rgba(0, 0, 0, 0.5),
+          0 0 0 1px rgba(59, 130, 246, 0.08);
+      }
+      .tile-ai {
+        background: linear-gradient(
+          180deg,
+          rgba(59, 130, 246, 0.07) 0%,
+          rgba(59, 130, 246, 0.025) 100%
+        );
+        border: 1px solid rgba(59, 130, 246, 0.2);
+        border-radius: 1.25rem;
+        box-shadow:
+          var(--sheen),
+          0 1px 2px rgba(0, 0, 0, 0.4),
+          0 0 60px -20px rgba(59, 130, 246, 0.2);
+      }
+      .tile-purple {
+        background: linear-gradient(
+          180deg,
+          rgba(168, 85, 247, 0.06) 0%,
+          rgba(168, 85, 247, 0.02) 100%
+        );
+        border: 1px solid rgba(168, 85, 247, 0.18);
+        border-radius: 1.25rem;
+        box-shadow:
+          var(--sheen),
+          0 1px 2px rgba(0, 0, 0, 0.4),
+          0 0 60px -20px rgba(168, 85, 247, 0.18);
+      }
+      .tile-warm {
+        background: linear-gradient(
+          180deg,
+          rgba(245, 158, 11, 0.05) 0%,
+          var(--surface) 70%
+        );
+        border-color: rgba(245, 158, 11, 0.22);
+      }
+      .tile-hero {
+        background:
+          radial-gradient(
+            120% 90% at 50% 0%,
+            rgba(59, 130, 246, 0.18) 0%,
+            transparent 60%
+          ),
+          linear-gradient(
+            180deg,
+            rgba(59, 130, 246, 0.06) 0%,
+            rgba(15, 23, 42, 0.6) 100%
+          );
+        border: 1px solid rgba(59, 130, 246, 0.28);
+        border-radius: 1.25rem;
+        box-shadow:
+          var(--sheen),
+          0 1px 2px rgba(0, 0, 0, 0.5),
+          0 0 100px -30px rgba(59, 130, 246, 0.4);
+      }
+
+      /* ── Eyebrows & pills ──────────────────────────── */
+      .eyebrow {
+        color: var(--text-muted);
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        font-weight: 500;
+      }
+      .eyebrow-accent {
+        color: var(--accent);
+      }
+      .eyebrow-purple {
+        color: var(--purple);
+      }
+      .eyebrow-warn {
+        color: var(--warning);
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border: 1px solid var(--border);
+        border-radius: 9999px;
+        font-size: 11px;
+        color: var(--text-muted);
+        background: var(--surface);
+        letter-spacing: 0.02em;
+      }
+      .pill-accent {
+        color: var(--accent);
+        background: rgba(59, 130, 246, 0.1);
+        border-color: rgba(59, 130, 246, 0.25);
+      }
+      .pill-success {
+        color: var(--success);
+        background: rgba(34, 197, 94, 0.08);
+        border-color: rgba(34, 197, 94, 0.22);
+      }
+      .pill-warn {
+        color: var(--warning);
+        background: rgba(245, 158, 11, 0.06);
+        border-color: rgba(245, 158, 11, 0.22);
+      }
+      .pill-purple {
+        color: var(--purple);
+        background: rgba(168, 85, 247, 0.08);
+        border-color: rgba(168, 85, 247, 0.22);
+      }
+      .pill-fire {
+        color: #fb923c;
+        background: rgba(251, 146, 60, 0.08);
+        border-color: rgba(251, 146, 60, 0.25);
+      }
+
+      /* ── Dots ──────────────────────────────────────── */
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 9999px;
+        flex-shrink: 0;
+        display: inline-block;
+      }
+      .dot-success {
+        background: var(--success);
+        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.16);
+      }
+      .dot-accent {
+        background: var(--accent);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+      }
+      .dot-warn {
+        background: var(--warning);
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+      }
+      .dot-purple {
+        background: var(--purple);
+        box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.18);
+      }
+
+      /* ── Hero ──────────────────────────────────────── */
+      .hero-headline {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-weight: 700;
+        letter-spacing: -0.045em;
+        line-height: 1.02;
+        font-size: clamp(40px, 7vw, 72px);
+        background: linear-gradient(180deg, #f1f5f9 0%, #94a3b8 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .hero-grad {
+        background: linear-gradient(110deg, #3b82f6 0%, #a855f7 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .hero-sub {
+        color: var(--text-secondary);
+        font-size: clamp(15px, 1.6vw, 18px);
+        line-height: 1.6;
+      }
+
+      .stat-num {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        font-size: 28px;
+        line-height: 1;
+        color: var(--text-primary);
+      }
+      .stat-label {
+        color: var(--text-muted);
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin-top: 6px;
+      }
+
+      /* ── Sections ──────────────────────────────────── */
+      .section-heading {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        font-size: clamp(28px, 3.4vw, 40px);
+        line-height: 1.1;
+        color: var(--text-primary);
+      }
+      .section-sub {
+        color: var(--text-secondary);
+        font-size: 15px;
+        line-height: 1.6;
+        max-width: 62ch;
+      }
+
+      /* ── Feature card body ─────────────────────────── */
+      .feature-title {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-weight: 600;
+        font-size: 16.5px;
+        letter-spacing: -0.018em;
+        color: var(--text-primary);
+      }
+      .feature-body {
+        color: var(--text-secondary);
+        font-size: 13.5px;
+        line-height: 1.55;
+      }
+      .feature-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(59, 130, 246, 0.1);
+        color: var(--accent);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        flex-shrink: 0;
+      }
+      .feature-icon-purple {
+        background: rgba(168, 85, 247, 0.1);
+        color: var(--purple);
+      }
+      .feature-icon-amber {
+        background: rgba(245, 158, 11, 0.1);
+        color: var(--warning);
+      }
+      .feature-icon-green {
+        background: rgba(34, 197, 94, 0.1);
+        color: var(--success);
+      }
+      .feature-icon-rose {
+        background: rgba(244, 63, 94, 0.1);
+        color: #f43f5e;
+      }
+      .feature-icon-cyan {
+        background: rgba(34, 211, 238, 0.1);
+        color: #22d3ee;
+      }
+      .feature-icon-fire {
+        background: rgba(251, 146, 60, 0.1);
+        color: #fb923c;
+      }
+
+      .hairline {
+        border-top: 1px solid var(--border);
+      }
+      .hairline-soft {
+        border-top: 1px solid var(--hairline-soft);
+      }
+
+      /* ── Memory diagram ────────────────────────────── */
+      .channel-node {
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        color: var(--text-secondary);
+        transition: border-color 200ms;
+      }
+      .channel-node:hover {
+        border-color: var(--border-hover);
+      }
+      .channel-glyph {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(59, 130, 246, 0.12);
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+      .memory-hub {
+        background: linear-gradient(
+          180deg,
+          rgba(59, 130, 246, 0.12) 0%,
+          rgba(59, 130, 246, 0.04) 100%
+        );
+        border: 1px solid rgba(59, 130, 246, 0.28);
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow:
+          0 0 80px -20px rgba(59, 130, 246, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      }
+
+      /* ── Code-ish chips ────────────────────────────── */
+      .code-chip {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--text-secondary);
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 2px 7px;
+      }
+
+      /* ── Animations ────────────────────────────────── */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .animate-fade-in {
+        animation: fadeIn 0.45s ease-out both;
+      }
+      @keyframes pulseSoft {
+        0%,
+        100% {
+          opacity: 0.7;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.18);
+        }
+      }
+      .animate-pulse-soft {
+        animation: pulseSoft 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+      }
+
+      /* ── Drop headers (21-day release windows) ─────── */
+      .drop-header {
+        margin-bottom: 18px;
+      }
+      .drop-header .hairline {
+        border-top: 1px solid var(--border);
+      }
+      .drop-num {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-weight: 800;
+        letter-spacing: -0.05em;
+        font-size: 56px;
+        line-height: 0.85;
+        font-feature-settings: "ss01", "tnum";
+        flex-shrink: 0;
+      }
+      .drop-num-accent {
+        background: linear-gradient(
+          180deg,
+          #3b82f6 0%,
+          rgba(59, 130, 246, 0.35) 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .drop-num-purple {
+        background: linear-gradient(
+          180deg,
+          #a855f7 0%,
+          rgba(168, 85, 247, 0.35) 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      /* ── Chunk-demo hover panel ────────────────────── */
+      .chunk-card-wrap {
+        position: relative;
+      }
+      .chunk-demo-panel {
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        width: 340px;
+        max-width: calc(100vw - 32px);
+        transform: translate(-50%, -8px);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 40;
+        transition:
+          opacity 0.25s ease-out,
+          transform 0.32s cubic-bezier(0.34, 1.3, 0.64, 1);
+      }
+      @media (hover: hover) {
+        .chunk-card-wrap:hover .chunk-demo-panel {
+          opacity: 1;
+          transform: translate(-50%, 12px);
+          pointer-events: auto;
+        }
+      }
+      @media (hover: none) {
+        .chunk-demo-panel {
+          display: none;
+        }
+      }
+      .chunk-demo-card {
+        background: rgba(15, 23, 42, 0.95);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(59, 130, 246, 0.28);
+        border-radius: 16px;
+        box-shadow:
+          0 24px 60px rgba(0, 0, 0, 0.55),
+          0 0 80px -20px rgba(59, 130, 246, 0.35),
+          inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        padding: 14px 14px 12px;
+      }
+      .chunk-demo-card::before {
+        content: "";
+        position: absolute;
+        top: -7px;
+        left: 50%;
+        transform: translateX(-50%) rotate(45deg);
+        width: 12px;
+        height: 12px;
+        background: rgba(15, 23, 42, 0.95);
+        border-top: 1px solid rgba(59, 130, 246, 0.28);
+        border-left: 1px solid rgba(59, 130, 246, 0.28);
+      }
+      .chunk-demo-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 2px 10px;
+        border-bottom: 1px solid var(--hairline-soft);
+        margin-bottom: 12px;
+      }
+      .chunk-bubbles {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+        min-height: 184px;
+      }
+      .chunk-bubble {
+        background: linear-gradient(
+          180deg,
+          rgba(59, 130, 246, 0.22) 0%,
+          rgba(59, 130, 246, 0.14) 100%
+        );
+        border: 1px solid rgba(59, 130, 246, 0.32);
+        color: var(--text-primary);
+        font-size: 12.5px;
+        line-height: 1.45;
+        padding: 8px 11px;
+        border-radius: 14px 14px 4px 14px;
+        max-width: 86%;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        opacity: 0;
+        transform: translateY(8px) scale(0.96);
+        will-change: opacity, transform;
+      }
+      .chunk-bubble.chunk-b1 {
+        animation: chunkB1 10s infinite;
+      }
+      .chunk-bubble.chunk-b2 {
+        animation: chunkB2 10s infinite;
+      }
+      .chunk-bubble.chunk-b3 {
+        animation: chunkB3 10s infinite;
+      }
+      .chunk-bubble.chunk-b4 {
+        animation: chunkB4 10s infinite;
+      }
+
+      @keyframes chunkB1 {
+        0%,
+        4% {
+          opacity: 0;
+          transform: translateY(8px) scale(0.96);
+        }
+        10%,
+        95% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(8px) scale(0.96);
+        }
+      }
+      @keyframes chunkB2 {
+        0%,
+        22% {
+          opacity: 0;
+          transform: translateY(8px) scale(0.96);
+        }
+        28%,
+        95% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(8px) scale(0.96);
+        }
+      }
+      @keyframes chunkB3 {
+        0%,
+        46% {
+          opacity: 0;
+          transform: translateY(8px) scale(0.96);
+        }
+        52%,
+        95% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(8px) scale(0.96);
+        }
+      }
+      @keyframes chunkB4 {
+        0%,
+        70% {
+          opacity: 0;
+          transform: translateY(8px) scale(0.96);
+        }
+        76%,
+        95% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(8px) scale(0.96);
+        }
+      }
+
+      .chunk-typing {
+        display: inline-flex;
+        gap: 3px;
+        padding: 6px 10px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border);
+      }
+      .chunk-typing span {
+        width: 5px;
+        height: 5px;
+        border-radius: 999px;
+        background: var(--text-muted);
+        animation: chunkDot 1.1s infinite ease-in-out;
+      }
+      .chunk-typing span:nth-child(2) {
+        animation-delay: 0.18s;
+      }
+      .chunk-typing span:nth-child(3) {
+        animation-delay: 0.36s;
+      }
+      @keyframes chunkDot {
+        0%,
+        60%,
+        100% {
+          opacity: 0.25;
+          transform: translateY(0);
+        }
+        30% {
+          opacity: 1;
+          transform: translateY(-2px);
+        }
+      }
+      .chunk-demo-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid var(--hairline-soft);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .animate-fade-in,
+        .animate-pulse-soft {
+          animation: none !important;
+        }
+        .tile {
+          transition: border-color 200ms;
+        }
+        .tile:hover {
+          transform: none;
+        }
+        .chunk-bubble {
+          animation: none !important;
+          opacity: 1 !important;
+          transform: none !important;
+        }
+        .chunk-typing span {
+          animation: none !important;
+          opacity: 0.6;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ── Top nav ──────────────────────────────────── -->
+    <header class="glass-nav fixed top-0 inset-x-0 z-30">
+      <div
+        class="max-w-6xl mx-auto px-6 py-3.5 flex items-center justify-between"
+      >
+        <div class="flex items-center gap-2.5">
+          <!-- Delta Agents brand glyph (blue disc, white triangle, blue centroid dot) -->
+          <span class="da-glyph" style="width: 26px; height: 26px">
+            <svg
+              width="26"
+              height="26"
+              viewBox="0 0 200 200"
+              aria-hidden="true"
+            >
+              <circle cx="100" cy="100" r="88" fill="#3B82F6" />
+              <polygon
+                points="100,25 35.05,137.5 164.95,137.5"
+                fill="#ffffff"
+              />
+              <circle cx="100" cy="100" r="8" fill="#3B82F6" />
+            </svg>
+          </span>
+          <span class="font-display font-bold text-[15.5px] tracking-tight"
+            >Delta <span style="color: var(--accent)">Agents</span></span
+          >
+          <span class="pill ml-2 hidden sm:inline-flex">Platform Overview</span>
+        </div>
+        <nav
+          class="hidden md:flex items-center gap-7 text-[13px] text-[color:var(--text-secondary)]"
+        >
+          <a href="#features" class="hover:text-white transition-colors"
+            >Features</a
+          >
+          <a href="#memory" class="hover:text-white transition-colors"
+            >Unified Memory</a
+          >
+          <a href="#coming" class="hover:text-white transition-colors"
+            >Coming Soon</a
+          >
+          <a
+            href="https://agents.operatorbase.app"
+            target="_blank"
+            rel="noopener"
+            class="pill pill-accent"
+            >Open App
+            <svg
+              width="10"
+              height="10"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            >
+              <path d="M7 17L17 7M9 7h8v8" />
+            </svg>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="pt-24 pb-24">
+      <!-- ── Hero ──────────────────────────────────── -->
+      <section class="max-w-6xl mx-auto px-6 pt-12 pb-16 animate-fade-in">
+        <div class="flex items-center gap-3 mb-7">
+          <span class="da-glyph" style="width: 48px; height: 48px">
+            <svg
+              width="48"
+              height="48"
+              viewBox="0 0 200 200"
+              aria-hidden="true"
+            >
+              <circle cx="100" cy="100" r="88" fill="#3B82F6" />
+              <polygon
+                points="100,25 35.05,137.5 164.95,137.5"
+                fill="#ffffff"
+              />
+              <circle cx="100" cy="100" r="8" fill="#3B82F6" />
+            </svg>
+          </span>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="dot dot-success animate-pulse-soft"></span>
+              <span class="eyebrow eyebrow-accent"
+                >Live · v1 · Elite Members</span
+              >
+            </div>
+            <div
+              class="font-display font-bold text-[15.5px] mt-1.5 tracking-tight"
+            >
+              Delta <span style="color: var(--accent)">Agents</span>
+            </div>
+          </div>
+        </div>
+
+        <h1 class="hero-headline mb-6">
+          One agent.<br />
+          <span class="hero-grad">Every channel.</span><br />
+          Never forgets a customer.
+        </h1>
+        <p class="hero-sub max-w-2xl mb-8">
+          Stop juggling chatbots, separate inboxes, and disconnected customer
+          history. Delta gives you one AI agent per role — sales, support,
+          booking — that talks to your customers across SMS, IG, Facebook,
+          email, voice, and web, remembers every previous touchpoint, and hands
+          off to you the second you type a reply.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 mb-12">
+          <a
+            href="https://agents.operatorbase.app"
+            target="_blank"
+            rel="noopener"
+            class="pill pill-accent"
+            style="padding: 10px 18px; font-size: 13px"
+          >
+            Open the app
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            >
+              <path d="M5 12h14M13 5l7 7-7 7" />
+            </svg>
+          </a>
+          <a
+            href="#features"
+            class="pill"
+            style="padding: 10px 18px; font-size: 13px"
+            >See what you get today</a
+          >
+          <a
+            href="#memory"
+            class="pill"
+            style="padding: 10px 18px; font-size: 13px"
+            >How memory works</a
+          >
+        </div>
+      </section>
+
+      <!-- ── Features grid ────────────────────────── -->
+      <section id="features" class="max-w-6xl mx-auto px-6 pb-20">
+        <div class="mb-10">
+          <div class="eyebrow eyebrow-accent mb-3">What you get today</div>
+          <h2 class="section-heading mb-3">Everything live, right now</h2>
+          <p class="section-sub">
+            Each card below is shipping in production. Log in at
+            <span class="code-chip">agents.operatorbase.app</span> and you can
+            use it today.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- 1. Agents Workspace -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">
+                  Your entire agent roster in one screen
+                </h3>
+                <p class="eyebrow mt-1">See, fix, ship</p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Every agent shows live status, what needs your attention, and how
+              it's performing — at a glance. Click any agent to edit
+              personality, tools, knowledge, and context without leaving the
+              page.
+            </p>
+          </div>
+
+          <!-- 2. One pipeline / test = prod -->
+          <div class="tile tile-ai p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M3 12h4l3-9 4 18 3-9h4" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">
+                  What you test is what your customers get
+                </h3>
+                <p class="eyebrow eyebrow-accent mt-1">
+                  No surprises in production
+                </p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Your test chats run through the exact same brain as your live
+              ones. The agent that impressed you in the test console behaves
+              identically the moment a real customer pings it.
+            </p>
+          </div>
+
+          <!-- 3. Multi-CRM -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-cyan">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path
+                    d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">Plugs into your GoHighLevel</h3>
+                <p class="eyebrow mt-1">GoHighLevel · more CRMs coming</p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Already on GoHighLevel? Connect Delta in a few clicks and keep
+              working where you already work. Each client / location is fully
+              isolated — your data stays yours.
+            </p>
+          </div>
+
+          <!-- 4. LLM Chain -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-purple">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="12" r="3" />
+                  <path
+                    d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">Your agent never goes dark</h3>
+                <p class="eyebrow eyebrow-purple mt-1">
+                  Auto-switches models on failure
+                </p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Pick a primary model and stack backups. If your provider has an
+              outage, hits a rate limit, or runs out of credits, Delta switches
+              to the next one mid-conversation — your customer never notices.
+            </p>
+          </div>
+
+          <!-- 5. BYO API Keys -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-green">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.78 7.78A5.5 5.5 0 0 1 11.4 11.6zm0 0L15.5 7.5M19 9l-3-3"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">
+                  Use your own AI keys, pay providers direct
+                </h3>
+                <p class="eyebrow mt-1">
+                  OpenAI · Anthropic · Google · Groq · …
+                </p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Drop in your own OpenAI, Anthropic, Google, or Groq keys. You keep
+              your usage tier, your invoicing, your spend controls. We never see
+              your token bill.
+            </p>
+          </div>
+
+          <!-- 6. Knowledge Base -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-amber">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4V4z" />
+                  <path d="M4 16a4 4 0 0 1 4-4h12" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">Drop in your business knowledge</h3>
+                <p class="eyebrow eyebrow-warn mt-1">
+                  URLs · PDFs · docs · snippets
+                </p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Paste a URL, upload a PDF, dump a price sheet. Delta indexes it
+              and your agent starts pulling the right answers into conversations
+              — automatically, per agent.
+            </p>
+          </div>
+
+          <!-- 7. Built-in tools — expanded -->
+          <div class="tile p-6 md:p-7 md:col-span-2">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M14.7 6.3a4 4 0 0 1 5 5L11 20a3 3 0 0 1-4.2 0L4 17.3a3 3 0 0 1 0-4.2zM12 8l4 4"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">
+                  Your agent doesn't just chat — it gets the work done
+                </h3>
+                <p class="eyebrow mt-1">Book · escalate · respect DND</p>
+              </div>
+            </div>
+
+            <p class="feature-body mb-5">
+              Built-in tools turn your agent into a teammate who actually
+              <em>does</em> things — books appointments on the right calendar,
+              handles timezones on the fly, transfers to the right human for the
+              right situation, and respects your do-not-disturb rules. Flip them
+              on per agent.
+            </p>
+
+            <div class="grid md:grid-cols-3 gap-2.5 mb-4">
+              <!-- Multi-calendar -->
+              <div class="channel-node" style="align-items: flex-start">
+                <span class="channel-glyph">📅</span>
+                <div>
+                  <div class="text-[12.5px] text-white">
+                    One agent, every calendar
+                  </div>
+                  <div
+                    class="text-[11px] text-[color:var(--text-muted)] mt-0.5"
+                  >
+                    Sarah's calendar, Mike's calendar, the showings calendar —
+                    the agent picks the right one for the right request, every
+                    time.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cross-timezone -->
+              <div class="channel-node" style="align-items: flex-start">
+                <span class="channel-glyph">🌐</span>
+                <div>
+                  <div class="text-[12.5px] text-white">
+                    Timezones just work
+                  </div>
+                  <div
+                    class="text-[11px] text-[color:var(--text-muted)] mt-0.5"
+                  >
+                    Customer in Denver says "3pm Tuesday," calendar lives in New
+                    York — your agent translates it on the spot. No "wait, what
+                    time zone?" awkwardness.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Multiple handoffs -->
+              <div class="channel-node" style="align-items: flex-start">
+                <span class="channel-glyph">🤝</span>
+                <div>
+                  <div class="text-[12.5px] text-white">
+                    Right human, every time
+                  </div>
+                  <div
+                    class="text-[11px] text-[color:var(--text-muted)] mt-0.5"
+                  >
+                    Spin up separate handoff buttons — billing, sales, legal,
+                    after-hours. The agent reads the situation and picks the
+                    right escalation, with the right message.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8. Custom tool descriptions -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-purple">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M11 4H4v16h16v-7" />
+                  <path d="M21 3l-9 9-3 1 1-3z" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">
+                  Tell each agent how its tools work — in your words
+                </h3>
+                <p class="eyebrow eyebrow-purple mt-1">No code required</p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Tune how every tool is described to the agent, per agent. Make
+              booking sound urgent for sales, calm for support. We track every
+              change so you can roll back if a tweak backfires.
+            </p>
+          </div>
+
+          <!-- 9. Prompt versioning -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-green">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="6" cy="6" r="2.5" />
+                  <circle cx="6" cy="18" r="2.5" />
+                  <circle cx="18" cy="12" r="2.5" />
+                  <path
+                    d="M6 8.5v7M8 6h7a3 3 0 0 1 3 3v0M8 18h7a3 3 0 0 0 3-3v0"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">
+                  Edit your agent's personality without fear
+                </h3>
+                <p class="eyebrow mt-1">
+                  Every version saved, one-click restore
+                </p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Every change to your agent's prompt is versioned. Search past
+              versions, see who changed what, and roll back to any previous
+              version in one click — even if it was three weeks ago.
+            </p>
+          </div>
+
+          <!-- 10. Symmetric Silent Modes -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-rose">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="6" y="5" width="4" height="14" rx="1" />
+                  <rect x="14" y="5" width="4" height="14" rx="1" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">
+                  Pause your agent without losing context
+                </h3>
+                <p class="eyebrow mt-1">
+                  Manual · DND · after-hours · cooldown
+                </p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Take the wheel any time. When the agent is paused — by you, by a
+              do-not-disturb window, by after-hours, or by cooldown — it still
+              tracks every inbound message so it's fully caught up the moment it
+              picks back up.
+            </p>
+          </div>
+
+          <!-- 11. Live SSE Inbox -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-green">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M21 12a9 9 0 1 1-9-9" />
+                  <path d="M21 4v5h-5" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">
+                  Watch every conversation as it happens
+                </h3>
+                <p class="eyebrow mt-1">Live, no refresh</p>
+              </div>
+            </div>
+            <p class="feature-body">
+              New messages stream into your inbox instantly. No polling, no F5 —
+              and toggleable if you'd rather check manually.
+            </p>
+          </div>
+
+          <!-- 12. Pause-visibility UI -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-amber">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">Always know when the AI is paused</h3>
+                <p class="eyebrow eyebrow-warn mt-1">
+                  Synced across tabs &amp; teammates
+                </p>
+              </div>
+            </div>
+            <p class="feature-body">
+              The composer warns you that typing will pause the agent. A live
+              countdown shows when it resumes. Whether you have ten tabs open or
+              three teammates online, everyone sees the same state.
+            </p>
+          </div>
+
+          <!-- 13. Human teammate marker -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-cyan">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21a8 8 0 0 1 16 0" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">
+                  Jump in mid-convo without confusing the AI
+                </h3>
+                <p class="eyebrow mt-1">Human replies tagged automatically</p>
+              </div>
+            </div>
+            <p class="feature-body">
+              When you type a reply yourself, the agent knows it didn't say
+              that. No more robotic re-affirming of what you just told the
+              customer. Handoffs feel seamless.
+            </p>
+          </div>
+
+          <!-- 14. Human-cadence chunking -->
+          <div class="chunk-card-wrap">
+            <div class="tile p-6">
+              <div class="flex items-start gap-3 mb-4">
+                <div class="feature-icon">
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="6" cy="12" r="2" />
+                    <circle cx="12" cy="12" r="2" />
+                    <circle cx="18" cy="12" r="2" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="feature-title">
+                    Replies that feel like a real person typing
+                  </h3>
+                  <p class="eyebrow mt-1">Natural send rhythm · hover to see</p>
+                </div>
+              </div>
+              <p class="feature-body">
+                Long answers come in as multiple messages with a realistic delay
+                between them — not one wall of text dumped at once. Customers
+                respond like they're texting a human.
+              </p>
+            </div>
+
+            <!-- Hover demo panel -->
+            <div class="chunk-demo-panel" aria-hidden="true">
+              <div class="chunk-demo-card">
+                <div class="chunk-demo-header">
+                  <span class="dot dot-success animate-pulse-soft"></span>
+                  <span
+                    class="font-mono text-[10.5px] tracking-wider uppercase text-[color:var(--text-muted)]"
+                    >Live preview · chunked reply</span
+                  >
+                </div>
+
+                <div class="chunk-bubbles">
+                  <div class="chunk-bubble chunk-b1">
+                    Hey! Got your question about pricing 👋
+                  </div>
+                  <div class="chunk-bubble chunk-b2">
+                    Quick answer — Pro is $49/mo, everything in Starter plus...
+                  </div>
+                  <div class="chunk-bubble chunk-b3">
+                    Custom integrations, priority support, full tool library
+                  </div>
+                  <div class="chunk-bubble chunk-b4">
+                    Want me to send over a 2-week trial link?
+                  </div>
+                </div>
+
+                <div class="chunk-demo-footer">
+                  <div class="chunk-typing">
+                    <span></span><span></span><span></span>
+                  </div>
+                  <span
+                    class="font-mono text-[10.5px] text-[color:var(--text-faint)]"
+                    >800ms – 10s between chunks</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 15. Test Console Parity -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-purple">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polygon points="5 3 19 12 5 21 5 3" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">Test before any customer sees it</h3>
+                <p class="eyebrow eyebrow-purple mt-1">
+                  Same flow, safe sandbox
+                </p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Built-in test console mirrors production — pauses, after-hours,
+              cooldown, the works. Tap ⚡ fast-mode when you just want to
+              iterate on copy quickly.
+            </p>
+          </div>
+
+          <!-- 16. GHL Context Panel -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-green">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <path d="M3 10h18M9 4v16" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">
+                  Pick exactly which GHL fields your agent sees
+                </h3>
+                <p class="eyebrow mt-1">Per agent · rename inline</p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Choose the GHL custom fields, tags, and payload values that flow
+              into the agent. Rename them inline so the agent reads them the way
+              you want — no field-name confusion.
+            </p>
+          </div>
+
+          <!-- 17. URL fallback -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-cyan">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7"
+                  />
+                  <path
+                    d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">Resilient webhook ingestion</h3>
+                <p class="eyebrow mt-1">
+                  Works even when payloads are stripped
+                </p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Some platforms strip webhook bodies. We accept the message via URL
+              params as a fallback so a quirky integration never costs you a
+              conversation.
+            </p>
+          </div>
+
+          <!-- 18. RLS / Audit -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-rose">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="4" y="10" width="16" height="11" rx="2" />
+                  <path d="M8 10V7a4 4 0 1 1 8 0v3" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">Your data is isolated, period</h3>
+                <p class="eyebrow mt-1">Per-tenant, per-client</p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Every conversation, contact, and key is cryptographically scoped
+              to your location. Nothing crosses tenants. Tool changes and prompt
+              edits are audited — diffs only, never raw secrets.
+            </p>
+          </div>
+
+          <!-- 19. Live Reasoning Console -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M4 4h16v12H8l-4 4z" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">
+                  See your agent think, step by step
+                </h3>
+                <p class="eyebrow mt-1">Color-coded live trace</p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Watch every conversation's reasoning play out — what the agent
+              recalled, which tool it picked, what it decided to send. Perfect
+              for debugging that one weird reply.
+            </p>
+          </div>
+
+          <!-- 20. Mock location / sales demo -->
+          <div class="tile tile-purple p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-purple">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M12 21s-7-5.4-7-11a7 7 0 0 1 14 0c0 5.6-7 11-7 11z"
+                  />
+                  <circle cx="12" cy="10" r="2.5" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">
+                  Wow prospects with a fully-loaded demo location
+                </h3>
+                <p class="eyebrow eyebrow-purple mt-1">
+                  15 verticals · 1,500+ contacts · live KPIs
+                </p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Flip a switch and a demo location lights up — 1,500 lifelike
+              contacts, 3–4 agents per channel, conversations streaming live on
+              screen, KPIs updating in real time. Pick from 15 verticals (real
+              estate, dental, med spa, mortgage, solar, more) and show prospects
+              exactly what Delta looks like running their business.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Unified memory deep-dive ─────────────── -->
+      <section id="memory" class="max-w-6xl mx-auto px-6 pb-20">
+        <div class="mb-10">
+          <div class="eyebrow eyebrow-accent mb-3">Spotlight</div>
+          <h2 class="section-heading mb-3">
+            One memory per customer — across every channel
+          </h2>
+          <p class="section-sub">
+            Most chatbots forget the moment your customer switches channels.
+            Delta doesn't. Every fact your agent learns is filed under the
+            <em>person</em>, not the channel — so SMS, IG, FB, email, voice, and
+            web all share the same memory.
+          </p>
+        </div>
+
+        <div class="tile p-6 md:p-8 mb-6">
+          <div class="grid lg:grid-cols-[1fr_280px_1fr] gap-6 items-center">
+            <!-- Left: inbound channels -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="channel-node">
+                <span class="channel-glyph"
+                  ><svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path d="M3 5h18v14H3z" />
+                    <path d="M3 7l9 6 9-6" /></svg
+                ></span>
+                Email
+              </div>
+              <div class="channel-node">
+                <span class="channel-glyph"
+                  ><svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M21 11.5a8 8 0 0 1-12 7L3 21l2.5-6A8 8 0 1 1 21 11.5z"
+                    /></svg
+                ></span>
+                SMS
+              </div>
+              <div class="channel-node">
+                <span class="channel-glyph"
+                  ><svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <rect x="3" y="3" width="18" height="18" rx="5" />
+                    <circle cx="12" cy="12" r="4" />
+                    <circle cx="17.5" cy="6.5" r="1" /></svg
+                ></span>
+                Instagram
+              </div>
+              <div class="channel-node">
+                <span class="channel-glyph"
+                  ><svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M18 2h-3a4 4 0 0 0-4 4v3H8v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"
+                    /></svg
+                ></span>
+                Facebook
+              </div>
+              <div class="channel-node">
+                <span class="channel-glyph"
+                  ><svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path d="M12 3v9l4 2" />
+                    <circle cx="12" cy="12" r="9" /></svg
+                ></span>
+                Voice
+              </div>
+              <div class="channel-node">
+                <span class="channel-glyph"
+                  ><svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <path
+                      d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"
+                    /></svg
+                ></span>
+                Web Chat
+              </div>
+            </div>
+
+            <!-- Center: hub -->
+            <div class="memory-hub flex flex-col items-center text-center">
+              <div class="eyebrow eyebrow-accent mb-2">One memory hub</div>
+              <span class="da-glyph mb-3" style="width: 42px; height: 42px">
+                <svg
+                  width="42"
+                  height="42"
+                  viewBox="0 0 200 200"
+                  aria-hidden="true"
+                >
+                  <circle cx="100" cy="100" r="88" fill="#3B82F6" />
+                  <polygon
+                    points="100,25 35.05,137.5 164.95,137.5"
+                    fill="#ffffff"
+                  />
+                  <circle cx="100" cy="100" r="8" fill="#3B82F6" />
+                </svg>
+              </span>
+              <div class="font-display text-base font-bold mb-1">
+                Jamie Rivera
+              </div>
+              <div
+                class="text-[11px] font-mono text-[color:var(--text-muted)] mb-4"
+              >
+                jamie@acme.com · +1 (555) 010-7392
+              </div>
+              <div class="w-full space-y-1.5 text-left">
+                <div class="pill pill-accent w-full justify-start">
+                  <span class="dot dot-accent"></span>Prefers morning calls
+                </div>
+                <div class="pill pill-success w-full justify-start">
+                  <span class="dot dot-success"></span>Bought Pro plan May 12
+                </div>
+                <div class="pill pill-purple w-full justify-start">
+                  <span class="dot dot-purple"></span>Spouse name is Sam
+                </div>
+                <div class="pill pill-warn w-full justify-start">
+                  <span class="dot dot-warn"></span>Do not pitch the upsell
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: agents -->
+            <div class="grid gap-2.5">
+              <div class="channel-node">
+                <span class="channel-glyph"
+                  ><svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 21a8 8 0 0 1 16 0" /></svg></span
+                >Booking Agent
+              </div>
+              <div class="channel-node">
+                <span class="channel-glyph"
+                  ><svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 21a8 8 0 0 1 16 0" /></svg></span
+                >Support Agent
+              </div>
+              <div class="channel-node">
+                <span class="channel-glyph"
+                  ><svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 21a8 8 0 0 1 16 0" /></svg></span
+                >Follow-up Agent
+              </div>
+              <div class="channel-node">
+                <span class="channel-glyph"
+                  ><svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 21a8 8 0 0 1 16 0" /></svg></span
+                >Voice Agent
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Plain-english summary -->
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="tile p-6">
+            <div class="eyebrow eyebrow-accent mb-3">
+              What it looks like in practice
+            </div>
+            <h3 class="feature-title mb-2">
+              Monday's text. Thursday's DM. Same brain.
+            </h3>
+            <p class="feature-body">
+              A customer texts you Monday and mentions her kids start school
+              next week. Thursday she DMs your Instagram. The IG agent already
+              knows about the kids — because both agents share
+              <em>one</em> memory for that person. You didn't wire anything. You
+              didn't sync anything. It just works.
+            </p>
+          </div>
+
+          <div class="tile tile-ai p-6">
+            <div class="eyebrow eyebrow-accent mb-3">What that buys you</div>
+            <h3 class="feature-title mb-2">
+              Conversations that pick up exactly where they left off
+            </h3>
+            <p class="feature-body">
+              No more "hi! How can I help you?" from your AI to a customer who's
+              been talking to your business for six months. Memory makes every
+              conversation feel like a continuation, not a reset — and you can
+              view, edit, or delete any fact from the contact page.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Coming features ──────────────────────── -->
+      <section id="coming" class="max-w-6xl mx-auto px-6 pb-20">
+        <div class="mb-10">
+          <div class="eyebrow eyebrow-purple mb-3">Roadmap</div>
+          <h2 class="section-heading mb-3">
+            Coming next — in two 21-day drops
+          </h2>
+          <p class="section-sub">
+            25 new features shipping across two three-week windows. 🔥 marks
+            items currently in active build.
+          </p>
+        </div>
+
+        <!-- ── Drop 1 header ───────────────────────── -->
+        <div class="drop-header">
+          <div class="flex items-end gap-4 md:gap-5">
+            <div class="drop-num drop-num-accent">01</div>
+            <div class="flex-1 min-w-0">
+              <div
+                class="font-display font-bold text-[20px] md:text-[22px] tracking-tight"
+                style="letter-spacing: -0.03em"
+              >
+                Drop 1 · ships by Jun 17, 2026
+              </div>
+              <div class="text-[12.5px] text-[color:var(--text-muted)] mt-1">
+                Next 21 days · 13 features, starting with the flagship Context
+                Engine
+              </div>
+            </div>
+            <span class="pill pill-accent flex-shrink-0">🔥 Active build</span>
+          </div>
+          <div class="hairline mt-4"></div>
+        </div>
+
+        <!-- ── Headline: Context Engine ──────────── -->
+        <div class="tile-hero p-7 md:p-9 mb-6">
+          <div class="grid lg:grid-cols-[1.2fr_1fr] gap-8 items-center">
+            <div>
+              <div class="flex items-center gap-2 mb-3">
+                <span class="pill pill-accent">🔥 Flagship coming feature</span>
+                <span class="eyebrow eyebrow-accent">Context Engine v1</span>
+              </div>
+              <h3
+                class="font-display font-bold text-2xl md:text-3xl tracking-tight mb-3"
+                style="letter-spacing: -0.035em"
+              >
+                Your agent walks into every chat already knowing the customer.
+              </h3>
+              <p class="feature-body text-[14.5px] max-w-xl mb-4">
+                Every signal across every platform — purchases, page views,
+                course progress, form fills, email opens, appointments, webhook
+                events from anything — flows into one unified customer profile.
+                By the time your agent says hello, it already knows what they
+                bought last week, which video they watched this morning, and
+                which form they half-filled an hour ago.
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <span class="pill pill-accent">JavaScript snippet</span>
+                <span class="pill pill-accent">HTTP API</span>
+                <span class="pill pill-accent">Custom webhooks</span>
+                <span class="pill pill-accent">CSV / JSON seed upload</span>
+                <span class="pill">Per-customer event timeline</span>
+                <span class="pill">Anonymous→known stitching</span>
+              </div>
+            </div>
+            <div class="space-y-2.5">
+              <div class="channel-node">
+                <span class="channel-glyph">📦</span>
+                <div>
+                  <div class="text-[12.5px]">
+                    Purchased <span class="text-white">Pro plan</span>
+                  </div>
+                  <div
+                    class="text-[10.5px] text-[color:var(--text-faint)] mt-0.5"
+                  >
+                    Shopify · 14 min ago
+                  </div>
+                </div>
+              </div>
+              <div class="channel-node">
+                <span class="channel-glyph">▶️</span>
+                <div>
+                  <div class="text-[12.5px]">
+                    Watched <span class="text-white">Lesson 4 of 12</span>
+                  </div>
+                  <div
+                    class="text-[10.5px] text-[color:var(--text-faint)] mt-0.5"
+                  >
+                    Course platform · this morning
+                  </div>
+                </div>
+              </div>
+              <div class="channel-node">
+                <span class="channel-glyph">📄</span>
+                <div>
+                  <div class="text-[12.5px]">
+                    Form half-filled:
+                    <span class="text-white">Trial request</span>
+                  </div>
+                  <div
+                    class="text-[10.5px] text-[color:var(--text-faint)] mt-0.5"
+                  >
+                    Landing page · 1 h ago
+                  </div>
+                </div>
+              </div>
+              <div class="channel-node">
+                <span class="channel-glyph">📅</span>
+                <div>
+                  <div class="text-[12.5px]">
+                    Booked <span class="text-white">demo with Sarah</span>
+                  </div>
+                  <div
+                    class="text-[10.5px] text-[color:var(--text-faint)] mt-0.5"
+                  >
+                    GHL Calendar · yesterday
+                  </div>
+                </div>
+              </div>
+              <div
+                class="hairline-soft pt-2.5 mt-1 text-[11.5px] text-[color:var(--text-muted)] flex items-center gap-2"
+              >
+                <span class="dot dot-accent"></span>
+                All of this is in your agent's context when they ping you next.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Deterministic Memory Tool -->
+          <div class="tile tile-warm p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-fire">
+                <span class="font-display text-lg">🔥</span>
+              </div>
+              <div>
+                <h3 class="feature-title">
+                  Agents that always remember to remember
+                </h3>
+                <p class="eyebrow eyebrow-warn mt-1">
+                  Auto-saves memory after every chat
+                </p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Built-in memory tool every agent <em>must</em> use after a
+              conversation ends. No more "the agent forgot to log that" — every
+              key fact gets saved automatically, so the next time the customer
+              reaches out (on any channel), it's already in context.
+            </p>
+          </div>
+
+          <!-- MCP Servers Support -->
+          <div class="tile tile-warm p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-fire">
+                <span class="font-display text-lg">🔥</span>
+              </div>
+              <div>
+                <h3 class="feature-title">
+                  Connect any MCP tool, in two clicks
+                </h3>
+                <p class="eyebrow eyebrow-warn mt-1">
+                  Raw config or guided fields
+                </p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Plug in any MCP-compatible tool either by pasting a raw config or
+              filling in a simple form. Instantly give your agents access to
+              anything the MCP ecosystem ships.
+            </p>
+          </div>
+
+          <!-- Retell agents -->
+          <div class="tile tile-warm p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-fire">
+                <span class="font-display text-lg">🔥</span>
+              </div>
+              <div>
+                <h3 class="feature-title">
+                  Voice agents with one click (Retell)
+                </h3>
+                <p class="eyebrow eyebrow-warn mt-1">
+                  Inbound &amp; outbound calls
+                </p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Spin up a Retell voice agent from Delta in one click. Inbound or
+              outbound, with the same shared memory, tools, and knowledge as
+              your chat agents — your customer hears the same business on the
+              phone.
+            </p>
+          </div>
+
+          <!-- Native voice -->
+          <div class="tile tile-warm p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-fire">
+                <span class="font-display text-lg">🔥</span>
+              </div>
+              <div>
+                <h3 class="feature-title">Native voice agents</h3>
+                <p class="eyebrow eyebrow-warn mt-1">
+                  No third-party voice platform required
+                </p>
+              </div>
+            </div>
+            <p class="feature-body">
+              First-party voice — built into Delta. Same agent, same memory,
+              same tools — on the phone. No external voice platform, no double
+              bill.
+            </p>
+          </div>
+
+          <!-- Native messaging -->
+          <div class="tile tile-warm p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-fire">
+                <span class="font-display text-lg">🔥</span>
+              </div>
+              <div>
+                <h3 class="feature-title">Native message sending</h3>
+                <p class="eyebrow eyebrow-warn mt-1">
+                  Skip the CRM if you want
+                </p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Send SMS, email, and DMs from Delta directly — no CRM dependency
+              required. Run Delta standalone or alongside GHL, your choice.
+            </p>
+          </div>
+
+          <!-- Twilio -->
+          <div class="tile tile-warm p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-fire">
+                <span class="font-display text-lg">🔥</span>
+              </div>
+              <div>
+                <h3 class="feature-title">Native Twilio integration</h3>
+                <p class="eyebrow eyebrow-warn mt-1">Bring your own numbers</p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Connect your Twilio account directly. Use your own numbers for SMS
+              and voice, your own carrier relationships, your own billing.
+            </p>
+          </div>
+
+          <!-- Follow-up sequence tool -->
+          <div class="tile tile-warm p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-fire">
+                <span class="font-display text-lg">🔥</span>
+              </div>
+              <div>
+                <h3 class="feature-title">AI-driven follow-up sequences</h3>
+                <p class="eyebrow eyebrow-warn mt-1">Triggered by the agent</p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Let the agent decide when (and how) to trigger a follow-up
+              sequence — channel + message tailored to the conversation. Plug
+              straight into your GHL workflow.
+            </p>
+          </div>
+
+          <!-- Extra tools -->
+          <div class="tile tile-warm p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-fire">
+                <span class="font-display text-lg">🔥</span>
+              </div>
+              <div>
+                <h3 class="feature-title">A whole shelf of new agent tools</h3>
+                <p class="eyebrow eyebrow-warn mt-1">
+                  Toggleable per agent · no code
+                </p>
+              </div>
+            </div>
+            <p class="feature-body mb-3">
+              CRM actions, full content generation, and ops helpers — all ready
+              to flip on for any agent.
+            </p>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="pill pill-warn">CRM updates</span>
+              <span class="pill pill-warn">Tag management</span>
+              <span class="pill pill-warn">Pipeline stages</span>
+              <span class="pill pill-warn">Opportunity moves</span>
+              <span class="pill pill-warn">Task creation</span>
+              <span class="pill pill-warn">Calendar availability lookup</span>
+              <span class="pill pill-warn">Quote calculator</span>
+              <span class="pill pill-warn">PDF generator</span>
+              <span class="pill pill-warn">Image generator</span>
+              <span class="pill pill-warn">Math evaluator</span>
+              <span class="pill pill-warn">Follow-up scheduling</span>
+              <span class="pill pill-warn">Sequence triggers</span>
+              <span class="pill pill-warn">Payment-link creator</span>
+              <span class="pill pill-warn">File extractor</span>
+            </div>
+          </div>
+
+          <!-- Conversation analysis -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-purple">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M3 3v18h18" />
+                  <path d="M7 15l4-4 4 4 6-6" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">
+                  Weekly &amp; monthly optimization reports
+                </h3>
+                <p class="eyebrow eyebrow-purple mt-1">
+                  Per-agent insights, real suggestions
+                </p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Get a report every week showing exactly what's working and what
+              isn't, with concrete tweaks (prompt edits, missing knowledge, tool
+              reorderings) you can apply in one click.
+            </p>
+          </div>
+
+          <!-- A/B testing -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-purple">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="3" y="4" width="8" height="16" rx="2" />
+                  <rect x="13" y="4" width="8" height="16" rx="2" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">A/B test your agent's personality</h3>
+                <p class="eyebrow eyebrow-purple mt-1">
+                  Per agent · with real numbers
+                </p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Run two versions of an agent against live traffic, split
+              automatically. See which one books more, resolves faster, or
+              escalates less. Promote the winner.
+            </p>
+          </div>
+
+          <!-- KB reranker -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-amber">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M3 6h18M3 12h12M3 18h18" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">Smarter knowledge retrieval</h3>
+                <p class="eyebrow eyebrow-warn mt-1">Re-ranker on top of RAG</p>
+              </div>
+            </div>
+            <p class="feature-body">
+              A second pass on every knowledge lookup — drops the noise,
+              surfaces the snippet the agent actually needed. Fewer wrong
+              answers, more accurate replies.
+            </p>
+          </div>
+
+          <!-- API key health -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-green">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">
+                  Daily health check on your AI keys
+                </h3>
+                <p class="eyebrow mt-1">Know before your customers do</p>
+              </div>
+            </div>
+            <p class="feature-body">
+              We probe every LLM key every day. The moment one runs out of
+              credits, gets revoked, or hits a tier limit, you get a heads-up —
+              long before a customer hits the failure.
+            </p>
+          </div>
+
+          <!-- ── Drop 2 header ─────────────────────── -->
+          <div class="drop-header md:col-span-2 lg:col-span-3 mt-6">
+            <div class="flex items-end gap-4 md:gap-5">
+              <div class="drop-num drop-num-purple">02</div>
+              <div class="flex-1 min-w-0">
+                <div
+                  class="font-display font-bold text-[20px] md:text-[22px] tracking-tight"
+                  style="letter-spacing: -0.03em"
+                >
+                  Drop 2 · ships by Jul 8, 2026
+                </div>
+                <div class="text-[12.5px] text-[color:var(--text-muted)] mt-1">
+                  Days 22–42 · 12 features — power tools, agency tooling, and
+                  the native app
+                </div>
+              </div>
+              <span class="pill pill-purple flex-shrink-0">Up next</span>
+            </div>
+            <div class="hairline mt-4"></div>
+          </div>
+
+          <!-- Export/import/duplicate agents -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="9" y="9" width="13" height="13" rx="2" />
+                  <path
+                    d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">Clone, export, and import agents</h3>
+                <p class="eyebrow mt-1">Reuse what works</p>
+              </div>
+            </div>
+            <p class="feature-body">
+              One-click duplicate. Export an agent to a file, import it into
+              another location. Build once, deploy everywhere — perfect for
+              agencies.
+            </p>
+          </div>
+
+          <!-- Team & permissions -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-cyan">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">
+                  Invite your team with the right access
+                </h3>
+                <p class="eyebrow mt-1">Granular permissions</p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Bring teammates in. Scope each person to specific agents,
+              conversations, or integrations. Every change is logged so you
+              always know who did what.
+            </p>
+          </div>
+
+          <!-- Enabled channels -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M4 7h16M4 12h16M4 17h10" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">Right agent on the right channel</h3>
+                <p class="eyebrow mt-1">Per-agent channel picker</p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Decide which channels each agent answers on — all of them, or just
+              SMS, just IG, just voice. Specialists win on the channels they're
+              tuned for.
+            </p>
+          </div>
+
+          <!-- Tool Agent -->
+          <div class="tile tile-purple p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-purple">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="9" cy="9" r="5" />
+                  <circle cx="17" cy="17" r="3" />
+                  <path d="M12.5 12.5l2 2" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">
+                  Agents that ask other agents for help
+                </h3>
+                <p class="eyebrow eyebrow-purple mt-1">"Tool Agent"</p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Wire a specialist agent as a tool inside another agent. Your
+              front-line bot can consult your pricing expert mid-chat — no human
+              in the loop.
+            </p>
+          </div>
+
+          <!-- AI co-pilot -->
+          <div class="tile tile-ai p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">
+                  A copilot that builds your agents for you
+                </h3>
+                <p class="eyebrow eyebrow-accent mt-1">
+                  Just describe what you want
+                </p>
+              </div>
+            </div>
+            <p class="feature-body">
+              "Build me a booking agent that handles cancellations" — and it's
+              done. Pull analytics, tweak prompts, debug failed conversations,
+              all by chatting with Delta itself.
+            </p>
+          </div>
+
+          <!-- Delta MCP + API -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-cyan">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polyline points="16 18 22 12 16 6" />
+                  <polyline points="8 6 2 12 8 18" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">Build on top of Delta</h3>
+                <p class="eyebrow mt-1">Full API + Delta's own MCP server</p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Manage everything programmatically — agents, conversations,
+              memory, knowledge, integrations. Use the REST API or talk to
+              Delta's MCP server from any MCP client.
+            </p>
+          </div>
+
+          <!-- Harness agents — flagship coming feature -->
+          <div class="tile tile-purple p-7 md:p-9 md:col-span-2 lg:col-span-3">
+            <div class="grid lg:grid-cols-[1.1fr_1fr] gap-8 items-start">
+              <div>
+                <div class="flex items-center gap-2 mb-3 flex-wrap">
+                  <span class="pill pill-purple"
+                    >🔥 Flagship coming feature</span
+                  >
+                  <span class="eyebrow eyebrow-purple">Harness Agents v1</span>
+                </div>
+                <h3
+                  class="font-display font-bold text-2xl md:text-3xl tracking-tight mb-3"
+                  style="letter-spacing: -0.035em"
+                >
+                  Hand off the work that used to need a developer.
+                </h3>
+                <p class="feature-body text-[14.5px] max-w-xl mb-4">
+                  A whole new class of agents that <em>actually do work</em> —
+                  not just chat. Give them a goal and they plan it, run code,
+                  open files, browse the web, call your tools, and iterate until
+                  it's done. The same engines that power Claude Code, Hermes,
+                  and OpenClaw — but tuned for your business.
+                </p>
+                <div class="flex flex-wrap gap-2 mb-4">
+                  <span class="pill pill-purple">Skills library</span>
+                  <span class="pill pill-purple">Curated agent presets</span>
+                  <span class="pill pill-purple">Long-running tool loops</span>
+                  <span class="pill">Multi-step planning</span>
+                  <span class="pill">File I/O · code execution</span>
+                  <span class="pill">Web browsing</span>
+                </div>
+                <div
+                  class="hairline-soft pt-3 mt-1 text-[11.5px] text-[color:var(--text-muted)] flex items-center gap-2"
+                >
+                  <span class="dot dot-purple"></span>
+                  Trigger them on a schedule, from a chat, or when a CRM event
+                  fires.
+                </div>
+              </div>
+
+              <div class="space-y-2.5">
+                <div
+                  class="eyebrow eyebrow-purple mb-1"
+                  style="margin-bottom: 6px"
+                >
+                  What your team can build
+                </div>
+                <div class="channel-node">
+                  <span class="channel-glyph">📊</span>
+                  <div>
+                    <div class="text-[12.5px] text-white">
+                      Weekly competitor watch
+                    </div>
+                    <div
+                      class="text-[11px] text-[color:var(--text-muted)] mt-0.5"
+                    >
+                      Pulls 10 competitors' pricing &amp; sites every Monday,
+                      emails a one-page diff
+                    </div>
+                  </div>
+                </div>
+                <div class="channel-node">
+                  <span class="channel-glyph">🧹</span>
+                  <div>
+                    <div class="text-[12.5px] text-white">Bulk CRM cleanup</div>
+                    <div
+                      class="text-[11px] text-[color:var(--text-muted)] mt-0.5"
+                    >
+                      Hand it a 10K-row export — get back deduped, enriched,
+                      properly-tagged contacts
+                    </div>
+                  </div>
+                </div>
+                <div class="channel-node">
+                  <span class="channel-glyph">🔎</span>
+                  <div>
+                    <div class="text-[12.5px] text-white">
+                      Deep-dive lead research
+                    </div>
+                    <div
+                      class="text-[11px] text-[color:var(--text-muted)] mt-0.5"
+                    >
+                      "Profile our top 50 leads" — it browses each site, writes
+                      a sales brief per contact
+                    </div>
+                  </div>
+                </div>
+                <div class="channel-node">
+                  <span class="channel-glyph">🛠️</span>
+                  <div>
+                    <div class="text-[12.5px] text-white">
+                      Nightly ops automation
+                    </div>
+                    <div
+                      class="text-[11px] text-[color:var(--text-muted)] mt-0.5"
+                    >
+                      Describe a 12-step process once. It runs every night while
+                      you sleep.
+                    </div>
+                  </div>
+                </div>
+                <div class="channel-node">
+                  <span class="channel-glyph">📑</span>
+                  <div>
+                    <div class="text-[12.5px] text-white">
+                      Auto-generated proposals
+                    </div>
+                    <div
+                      class="text-[11px] text-[color:var(--text-muted)] mt-0.5"
+                    >
+                      Point it at a CRM contact — get a polished, on-brand
+                      proposal PDF in seconds
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chat widget -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">
+                  Native chat widget for your website
+                </h3>
+                <p class="eyebrow mt-1">Drop-in live chat</p>
+              </div>
+            </div>
+            <p class="feature-body">
+              A first-party chat widget you embed anywhere with a snippet. Brand
+              it, style it, and it talks straight to your Delta agent.
+            </p>
+          </div>
+
+          <!-- Share & test in widget -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="6" cy="12" r="3" />
+                  <circle cx="18" cy="6" r="3" />
+                  <circle cx="18" cy="18" r="3" />
+                  <path d="M8.6 13.5l6.8 3M15.4 7.5l-6.8 3" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">Share an agent with a link</h3>
+                <p class="eyebrow mt-1">Public test widget</p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Send anyone a URL — they can try your agent in a hosted widget
+              without ever logging into your dashboard. Perfect for client demos
+              and feedback.
+            </p>
+          </div>
+
+          <!-- Agency reselling -->
+          <div class="tile tile-purple p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-purple">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M3 9l2-4h14l2 4M3 9v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9M3 9h18M9 13h6"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">Re-sell Delta to your own clients</h3>
+                <p class="eyebrow eyebrow-purple mt-1">Built for agencies</p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Manage all your client locations from one parent account. Set your
+              own pricing, provision new locations in seconds, and bill clients
+              on your terms.
+            </p>
+          </div>
+
+          <!-- White label -->
+          <div class="tile p-6 md:col-span-2">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon feature-icon-rose">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M12 2l3 7 7 .5-5.5 4.5L18 22l-6-4-6 4 1.5-8L2 9.5 9 9z"
+                  />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">White-label as your own brand</h3>
+                <p class="eyebrow mt-1">Your domain, your logo, your colors</p>
+              </div>
+            </div>
+            <p class="feature-body">
+              Custom domain, custom branding, custom theme. Run Delta as your
+              own product for your own customer base — they never know it's us.
+            </p>
+          </div>
+
+          <!-- Native app -->
+          <div class="tile p-6">
+            <div class="flex items-start gap-3 mb-4">
+              <div class="feature-icon">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect x="6" y="2" width="12" height="20" rx="2" />
+                  <line x1="12" y1="18" x2="12" y2="18" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="feature-title">Run your business from your phone</h3>
+                <p class="eyebrow mt-1">Native iOS &amp; Android</p>
+              </div>
+            </div>
+            <p class="feature-body">
+              A real native app — monitor agents, jump into conversations,
+              approve handoffs from your pocket. Push notifications when
+              something needs you.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Footer ──────────────────────────────── -->
+      <footer class="max-w-6xl mx-auto px-6 pt-12">
+        <div
+          class="hairline pt-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+        >
+          <div class="flex items-center gap-2.5">
+            <span class="da-glyph" style="width: 22px; height: 22px">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 200 200"
+                aria-hidden="true"
+              >
+                <circle cx="100" cy="100" r="88" fill="#3B82F6" />
+                <polygon
+                  points="100,25 35.05,137.5 164.95,137.5"
+                  fill="#ffffff"
+                />
+                <circle cx="100" cy="100" r="8" fill="#3B82F6" />
+              </svg>
+            </span>
+            <span class="font-display font-semibold text-[14px]"
+              >Delta <span style="color: var(--accent)">Agents</span></span
+            >
+            <span class="text-[12px] text-[color:var(--text-faint)] ml-2"
+              >Built for Elite operators · 2026</span
+            >
+          </div>
+          <div class="flex items-center gap-3 text-[12.5px]">
+            <a
+              href="https://agents.operatorbase.app"
+              target="_blank"
+              rel="noopener"
+              class="text-[color:var(--text-muted)] hover:text-white transition-colors"
+              >agents.operatorbase.app</a
+            >
+            <span class="text-[color:var(--text-faint)]">·</span>
+            <a
+              href="#features"
+              class="text-[color:var(--text-muted)] hover:text-white transition-colors"
+              >Features</a
+            >
+            <span class="text-[color:var(--text-faint)]">·</span>
+            <a
+              href="#coming"
+              class="text-[color:var(--text-muted)] hover:text-white transition-colors"
+              >Roadmap</a
+            >
+          </div>
+        </div>
+      </footer>
+    </main>
+  </body>
+</html>
